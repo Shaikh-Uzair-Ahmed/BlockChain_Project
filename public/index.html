@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BlockTodo — Blockchain-Powered Task Manager</title>
+  <meta name="description" content="A decentralized todo list powered by Proof-of-Work blockchain with real multi-node consensus via WebSockets." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+  <!-- ═══════ Connection Overlay ═══════ -->
+  <div id="connect-overlay" class="connect-overlay">
+    <div class="connect-card">
+      <div class="connect-logo">
+        <svg viewBox="0 0 40 40" fill="none" width="56" height="56">
+          <rect x="4" y="4" width="14" height="14" rx="3" fill="url(#cg1)" opacity="0.9"/>
+          <rect x="22" y="4" width="14" height="14" rx="3" fill="url(#cg2)" opacity="0.7"/>
+          <rect x="4" y="22" width="14" height="14" rx="3" fill="url(#cg2)" opacity="0.7"/>
+          <rect x="22" y="22" width="14" height="14" rx="3" fill="url(#cg1)" opacity="0.9"/>
+          <line x1="18" y1="11" x2="22" y2="11" stroke="#fff" stroke-width="1.5" opacity="0.5"/>
+          <line x1="18" y1="29" x2="22" y2="29" stroke="#fff" stroke-width="1.5" opacity="0.5"/>
+          <line x1="11" y1="18" x2="11" y2="22" stroke="#fff" stroke-width="1.5" opacity="0.5"/>
+          <line x1="29" y1="18" x2="29" y2="22" stroke="#fff" stroke-width="1.5" opacity="0.5"/>
+          <defs>
+            <linearGradient id="cg1" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#00d4ff"/><stop offset="1" stop-color="#7b61ff"/>
+            </linearGradient>
+            <linearGradient id="cg2" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#ff6bdf"/><stop offset="1" stop-color="#ffcc00"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <h1 class="connect-title">BlockTodo</h1>
+      <p class="connect-subtitle">Connecting to blockchain network…</p>
+      <div class="connect-spinner"></div>
+      <p class="connect-hint" id="connect-hint">Each browser tab is a separate network node</p>
+    </div>
+  </div>
+
+  <!-- ═══════ Header ═══════ -->
+  <header id="app-header">
+    <div class="header-inner">
+      <div class="logo-group">
+        <div class="logo-icon">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect x="4" y="4" width="14" height="14" rx="3" fill="url(#g1)" opacity="0.9"/>
+            <rect x="22" y="4" width="14" height="14" rx="3" fill="url(#g2)" opacity="0.7"/>
+            <rect x="4" y="22" width="14" height="14" rx="3" fill="url(#g2)" opacity="0.7"/>
+            <rect x="22" y="22" width="14" height="14" rx="3" fill="url(#g1)" opacity="0.9"/>
+            <line x1="18" y1="11" x2="22" y2="11" stroke="#fff" stroke-width="1.5" opacity="0.5"/>
+            <line x1="18" y1="29" x2="22" y2="29" stroke="#fff" stroke-width="1.5" opacity="0.5"/>
+            <line x1="11" y1="18" x2="11" y2="22" stroke="#fff" stroke-width="1.5" opacity="0.5"/>
+            <line x1="29" y1="18" x2="29" y2="22" stroke="#fff" stroke-width="1.5" opacity="0.5"/>
+            <defs>
+              <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                <stop stop-color="#00d4ff"/><stop offset="1" stop-color="#7b61ff"/>
+              </linearGradient>
+              <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+                <stop stop-color="#ff6bdf"/><stop offset="1" stop-color="#ffcc00"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <h1>BlockTodo</h1>
+          <p class="tagline">Decentralized Task Management</p>
+        </div>
+      </div>
+      <div class="header-center">
+        <div class="my-node-badge" id="my-node-badge">
+          <span class="my-node-emoji" id="my-node-emoji">🔷</span>
+          <span class="my-node-name" id="my-node-name">Connecting…</span>
+          <span class="my-node-status" id="my-node-status">●</span>
+        </div>
+      </div>
+      <div class="header-stats">
+        <div class="stat-chip" id="stat-blocks">
+          <span class="stat-label">Blocks</span>
+          <span class="stat-value" id="block-count">1</span>
+        </div>
+        <div class="stat-chip" id="stat-txns">
+          <span class="stat-label">Transactions</span>
+          <span class="stat-value" id="txn-count">0</span>
+        </div>
+        <div class="stat-chip" id="stat-nodes-online">
+          <span class="stat-label">Nodes</span>
+          <span class="stat-value" id="nodes-online">0</span>
+        </div>
+        <div class="stat-chip" id="stat-chain-valid">
+          <span class="stat-label">Chain</span>
+          <span class="stat-value chain-valid" id="chain-status">✓ Valid</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════ Main Layout ═══════ -->
+  <main id="app-main">
+    <!-- LEFT COLUMN: Todos + Input -->
+    <section class="col col-left">
+      <!-- Todo Input -->
+      <div class="card card-input" id="todo-input-card">
+        <h2 class="card-title">
+          <span class="card-icon">📝</span> New Transaction
+        </h2>
+        <div class="input-row">
+          <input type="text" id="todo-input" placeholder="Enter a task to commit to the blockchain…" autocomplete="off" />
+          <select id="priority-select">
+            <option value="low">🟢 Low</option>
+            <option value="medium" selected>🟡 Medium</option>
+            <option value="high">🔴 High</option>
+          </select>
+          <button id="btn-add-todo" class="btn btn-primary">
+            <span>+ Add</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pending Transactions -->
+      <div class="card card-pending" id="pending-card">
+        <h2 class="card-title">
+          <span class="card-icon">⏳</span> Pending Transactions
+          <span class="badge" id="pending-count">0</span>
+        </h2>
+        <div id="pending-list" class="pending-list">
+          <div class="empty-state">No pending transactions</div>
+        </div>
+        <button id="btn-mine" class="btn btn-mine" disabled>
+          <span class="mine-icon">⛏️</span>
+          <span>Mine Block</span>
+        </button>
+      </div>
+
+      <!-- Todo List (on-chain state) -->
+      <div class="card card-todos" id="todos-card">
+        <h2 class="card-title">
+          <span class="card-icon">✅</span> On-Chain Tasks
+          <span class="badge" id="todo-count">0</span>
+        </h2>
+        <div class="todo-filters">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="active">Active</button>
+          <button class="filter-btn" data-filter="completed">Completed</button>
+        </div>
+        <div id="todo-list" class="todo-list">
+          <div class="empty-state">Add a task and mine it to the blockchain</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Network + Mining + Chain -->
+    <section class="col col-right">
+      <!-- Network Nodes -->
+      <div class="card card-network" id="network-card">
+        <h2 class="card-title">
+          <span class="card-icon">🌐</span> Network Nodes
+          <span class="badge live-badge">LIVE</span>
+        </h2>
+        <div id="nodes-grid" class="nodes-grid"></div>
+      </div>
+
+      <!-- Validation Request Banner -->
+      <div class="card card-validate hidden" id="validate-card">
+        <h2 class="card-title">
+          <span class="card-icon">🔍</span> Validation Request
+        </h2>
+        <div class="validate-info" id="validate-info"></div>
+        <div class="validate-actions">
+          <button id="btn-accept" class="btn btn-accept">✅ Accept Block</button>
+          <button id="btn-reject" class="btn btn-reject">❌ Reject Block</button>
+        </div>
+      </div>
+
+      <!-- Mining Visualization -->
+      <div class="card card-mining" id="mining-card">
+        <h2 class="card-title">
+          <span class="card-icon">⛏️</span> Mining Console
+        </h2>
+        <div id="mining-display" class="mining-display">
+          <div class="mining-idle">
+            <div class="mining-idle-icon">💎</div>
+            <p>Awaiting mining request…</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Blockchain Explorer -->
+      <div class="card card-explorer" id="explorer-card">
+        <h2 class="card-title">
+          <span class="card-icon">🔗</span> Blockchain Explorer
+        </h2>
+        <div id="chain-display" class="chain-display"></div>
+      </div>
+
+      <!-- Activity Log -->
+      <div class="card card-log" id="log-card">
+        <h2 class="card-title">
+          <span class="card-icon">📋</span> Activity Log
+        </h2>
+        <div id="activity-log" class="activity-log">
+          <div class="log-entry log-info">
+            <span class="log-time">--:--:--</span>
+            <span class="log-msg">Connecting to network…</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mining Overlay -->
+  <div id="mining-overlay" class="mining-overlay hidden">
+    <div class="mining-overlay-inner">
+      <div class="mining-spinner"></div>
+      <p class="mining-overlay-text" id="mining-overlay-text">Mining in progress…</p>
+    </div>
+  </div>
+
+  <script src="blockchain.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
